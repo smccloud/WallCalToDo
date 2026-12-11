@@ -598,6 +598,7 @@ body {
    border-bottom). */
 .theme-settings,
 .time-format-settings,
+.text-size-settings,
 .units-settings,
 .school-lunch-settings,
 .weather-view-settings {
@@ -649,6 +650,144 @@ body {
 .segmented__option:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+/* Miniature wall preview under the Text size control. The type is sized from
+   --preview-text-scale (set inline by TextSizeSettings.jsx) at roughly half
+   the wall's real sizes, which keeps the whole sample readable in a phone
+   card while still making the relative change obvious. It deliberately uses
+   the companion's own theme colors: the companion already follows the wall's
+   theme (see App.jsx's effectiveTheme), so this is close to what the wall
+   will look like in either light or dark mode. */
+.text-preview {
+  margin-top: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 0.75rem;
+  background: var(--color-page-bg);
+  overflow: hidden;
+}
+
+.text-preview__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.text-preview__date {
+  font-size: calc(1.65rem * var(--preview-text-scale));
+  line-height: 1.1;
+  font-weight: 700;
+}
+
+.text-preview__year {
+  font-weight: 300;
+}
+
+.text-preview__clock {
+  font-size: calc(1.65rem * var(--preview-text-scale));
+  line-height: 1.1;
+  color: var(--color-text-muted);
+}
+
+.text-preview__body {
+  display: grid;
+  grid-template-columns: 4fr 3fr;
+  gap: 0.75rem;
+  padding-top: 0.55rem;
+}
+
+.text-preview__panel {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+}
+
+.text-preview__panel--todo {
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--color-border);
+}
+
+.text-preview__heading {
+  margin: 0 0 0.15em;
+  font-size: calc(0.95rem * var(--preview-text-scale));
+  line-height: 1.2;
+}
+
+.text-preview__row {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  min-width: 0;
+}
+
+.text-preview__time {
+  flex: none;
+  width: 4.4em;
+  text-align: right;
+  font-size: calc(0.62rem * var(--preview-text-scale));
+  color: var(--color-text-muted);
+}
+
+.text-preview__pill {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.22em 0.55em;
+  border: 2px solid var(--color-accent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  font-size: calc(0.66rem * var(--preview-text-scale));
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.text-preview__pill--green {
+  border-color: #16a34a;
+  background: color-mix(in srgb, #16a34a 30%, transparent);
+}
+
+.text-preview__todo-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  min-width: 0;
+  font-size: calc(0.78rem * var(--preview-text-scale));
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.text-preview__todo-row--done {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.text-preview__checkbox {
+  flex: none;
+  width: 0.82em;
+  height: 0.82em;
+  border: 2px solid var(--color-text-muted);
+  border-radius: 2px;
+}
+
+.text-preview__checkbox--done {
+  background: var(--color-text-muted);
+}
+
+.text-preview__caption {
+  margin: 0.6rem 0 0;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .location-settings {

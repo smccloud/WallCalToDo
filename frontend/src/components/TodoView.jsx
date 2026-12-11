@@ -4,7 +4,8 @@ import { formatClock, formatShortDate } from '../utils/date.js';
 
 // Same shrink-to-fit floor/ceiling DayAgenda.jsx uses for the today view --
 // matching them means a packed to-do list and a packed agenda shrink by
-// the same rule instead of feeling like two different behaviors.
+// the same rule instead of feeling like two different behaviors. Like the
+// agenda's, these are base sizes scaled by the Text size setting.
 const TODO_FONT_MAX = 22;
 const TODO_FONT_MIN = 12;
 
@@ -13,7 +14,7 @@ const TODO_FONT_MIN = 12;
 // Checkboxes are purely a visual read/not-read indicator of each item's
 // real completion state — there's no touch input on this display to
 // toggle them.
-export default function TodoView({ tasks, privacyMode, weather, settings }) {
+export default function TodoView({ tasks, privacyMode, weather, settings, textScale = 1 }) {
   const listRef = useRef(null);
   const tasksSignature = tasks.map((task) => `${task.id}:${task.completed}`).join(',');
 
@@ -26,10 +27,13 @@ export default function TodoView({ tasks, privacyMode, weather, settings }) {
     // .agenda__list. Checkbox size and the due-date line are both sized
     // in em off --todo-font-size (see base.css), so the whole row scales
     // together instead of the icon/text/due-date drifting out of
-    // proportion with each other.
-    let lo = TODO_FONT_MIN;
-    let hi = TODO_FONT_MAX;
-    let best = TODO_FONT_MIN;
+    // proportion with each other. The range itself follows the Text size
+    // setting, same as the agenda.
+    const min = Math.round(TODO_FONT_MIN * textScale);
+    const max = Math.round(TODO_FONT_MAX * textScale);
+    let lo = min;
+    let hi = max;
+    let best = min;
     while (lo <= hi) {
       const mid = Math.floor((lo + hi) / 2);
       list.style.setProperty('--todo-font-size', `${mid}px`);
@@ -44,9 +48,10 @@ export default function TodoView({ tasks, privacyMode, weather, settings }) {
     // Re-runs whenever the task list's identity/completion actually
     // changes -- a plain `[tasks]` dependency would also fire on every
     // reference change with the same content, same reasoning as
-    // DayAgenda's eventsSignature.
+    // DayAgenda's eventsSignature. textScale is included for the same
+    // reason it is there: it moves the range the search runs over.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tasksSignature]);
+  }, [tasksSignature, textScale]);
 
   return (
     <section className="todo">

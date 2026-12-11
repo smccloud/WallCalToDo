@@ -56,6 +56,17 @@ function isWeatherTime(settings, now) {
 // would never appear at all.
 const WEATHER_CHECK_MS = 5_000;
 
+// Wall display text-size multipliers, matching TEXT_SCALES in
+// server/src/routes/settings.js. Kept as a number rather than a named size so
+// the value can go straight onto <html> as --text-scale, which every
+// font-size token and the agenda/to-do shrink-to-fit calculations read.
+const TEXT_SCALES = [0.85, 1, 1.15, 1.3];
+
+function textScaleOf(settings) {
+  const scale = Number(settings?.textScale);
+  return TEXT_SCALES.includes(scale) ? scale : 1;
+}
+
 export default function App() {
   const { calendar, calendarGrid, todo, settings, weather, lunch, connected } = useWebSocket();
 
@@ -95,6 +106,15 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = effectiveTheme(settings, now);
   }, [settings, now]);
+
+  // The companion app's Text size setting. A custom property on <html>, so
+  // every font token in tokens.css picks it up without a re-render, and the
+  // components that measure their own text (DayAgenda/TodoView/CalendarView)
+  // can read the same value from props below.
+  const textScale = textScaleOf(settings);
+  useEffect(() => {
+    document.documentElement.style.setProperty('--text-scale', String(textScale));
+  }, [textScale]);
 
   const privacyMode = Boolean(settings?.privacyMode);
 
@@ -146,9 +166,14 @@ export default function App() {
     <div className={layerClass ? `app ${layerClass}` : 'app'}>
       <CalendarHeader connected={connected} settings={settings} />
       <div className="body">
-        <CalendarView events={calendarGrid} privacyMode={privacyMode} onMeasureSplit={setTodayHeight} />
+        <CalendarView
+          events={calendarGrid}
+          privacyMode={privacyMode}
+          textScale={textScale}
+          onMeasureSplit={setTodayHeight}
+        />
         <div className="secondary" style={{ '--today-height': todayHeight ? `${todayHeight}px` : undefined }}>
-          <DayAgenda events={calendar} privacyMode={privacyMode} settings={settings} />
+          <DayAgenda events={calendar} privacyMode={privacyMode} settings={settings} textScale={textScale} />
           {lunchMeals ? (
             <LunchView
               meals={lunchMeals}
@@ -158,7 +183,13 @@ export default function App() {
               settings={settings}
             />
           ) : (
-            <TodoView tasks={todo} privacyMode={privacyMode} weather={weather} settings={settings} />
+            <TodoView
+              tasks={todo}
+              privacyMode={privacyMode}
+              weather={weather}
+              settings={settings}
+              textScale={textScale}
+            />
           )}
         </div>
       </div>

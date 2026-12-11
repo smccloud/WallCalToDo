@@ -229,7 +229,8 @@ body {
    and is too small — 1.5rem is legible from close to rather than across a
    room. 2.2rem rather than a round 2rem: the point is to sit quietly under the
    date and the clock, not to become a caption, and that extra 0.2rem is what
-   does it.
+   does it. It still follows the companion app's Text size setting, via
+   --text-scale, so it doesn't stay behind when the rest of the header grows.
 
    This is the only header child allowed to shrink, and it shrinks by
    wrapping to a line of its own (see flex-wrap above) rather than by being
@@ -248,7 +249,7 @@ body {
   gap: 0.3em var(--space-sm);
   margin: 0 auto;
   color: var(--color-text-muted);
-  font-size: 2.2rem;
+  font-size: calc(2.2rem * var(--text-scale));
 }
 
 /* Each emoji, then the word, then the time, sharing one baseline. Emoji sit
@@ -503,11 +504,12 @@ body {
   color: var(--color-pill-text);
   font-weight: 600;
   line-height: 1.3;
-  /* An absolute radius (not a %/stadium shape) so it stays exactly 15px
+  /* An absolute radius (not a %/stadium shape) so it stays consistent
      whether a pill is one line (where it reads as fully rounded, since
      15px is exactly half of the 30px single-line height) or wrapped to
-     2-3 lines and taller — it never balloons into a stadium shape. */
-  border-radius: 15px;
+     2-3 lines and taller — it never balloons into a stadium shape. Scaled
+     with the type, because the pill's own height scales too. */
+  border-radius: calc(15px * var(--text-scale));
 }
 
 .calendar-cell__event {
@@ -526,10 +528,13 @@ body {
   flex-shrink: 0;
   /* +8px (4px top, 4px bottom) over the text's own line-height, so the
      text sits with a bit more breathing room off the stroke. 14px text at
-     line-height 1.3 is 18.2px, so this is 18.2 + 8 + 2*2 border ~= 30px. */
-  min-height: 30px;
-  padding: 4px 10px;
-  font-size: 14px;
+     line-height 1.3 is 18.2px, so this is 18.2 + 8 + 2*2 border ~= 30px.
+     Everything here follows --text-scale, because a bigger font in the same
+     fixed pill would simply be clipped: the pill grows with the type, and
+     DayCell measures the real rendered height when deciding what fits. */
+  min-height: calc(30px * var(--text-scale));
+  padding: calc(4px * var(--text-scale)) calc(10px * var(--text-scale));
+  font-size: calc(14px * var(--text-scale));
 }
 
 .calendar-cell__event-text {
@@ -576,12 +581,13 @@ body {
    inside any one of them, so one continuous bar can cross cell
    boundaries with no seam. */
 .calendar-bar {
-  /* Matches .calendar-cell__event's 30px so the two pill styles stay the
-     same height. Must stay in step with BAR_HEIGHT in CalendarView.jsx,
-     which is what lays the bar lanes out. */
-  height: 30px;
-  padding: 0 10px;
-  font-size: 14px;
+  /* Matches .calendar-cell__event's scaled height/padding/font-size so the
+     two pill styles stay the same size at every Text size setting. Must stay
+     in step with BAR_HEIGHT in CalendarView.jsx, which is what lays the bar
+     lanes out. */
+  height: calc(30px * var(--text-scale));
+  padding: 0 calc(10px * var(--text-scale));
+  font-size: calc(14px * var(--text-scale));
   display: flex;
   align-items: center;
   align-self: start;
@@ -628,7 +634,7 @@ body {
 .lunch {
   min-height: 0;
   padding: var(--space-sm) var(--space-md);
-  font-size: 1.125rem;
+  font-size: calc(1.125rem * var(--text-scale));
   /* Softer off-white than the calendar's pure-white text, per the mockup. */
   color: var(--color-text-agenda);
 }
@@ -668,7 +674,7 @@ body {
 .agenda__heading,
 .todo__heading,
 .lunch__heading {
-  font-size: 1.75rem;
+  font-size: calc(1.75rem * var(--text-scale));
   margin: 0 0 var(--space-sm);
 }
 
@@ -718,8 +724,11 @@ body {
   /* Single control point for the whole row's scale — pill padding/
      radius and the time column's width all size off of it in em, so
      setting this one variable (from DayAgenda.jsx) scales an agenda
-     row the same way growing/shrinking the design's base font would. */
-  font-size: var(--agenda-font-size, 22px);
+     row the same way growing/shrinking the design's base font would.
+     The fallback follows the companion app's Text size setting too,
+     though in practice DayAgenda.jsx always sets the variable before
+     paint. */
+  font-size: var(--agenda-font-size, calc(22px * var(--text-scale)));
 }
 
 .agenda__item {
@@ -848,7 +857,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale));
 }
 
 .todo-list {
@@ -874,8 +883,9 @@ body {
      the due-date line both size off of it in em, so setting this one
      variable (from TodoView.jsx) scales a row the same way growing/
      shrinking the design's base font would. Same pattern as
-     .agenda__list's --agenda-font-size. */
-  font-size: var(--todo-font-size, 22px);
+     .agenda__list's --agenda-font-size. The fallback also follows the
+     Text size setting, like the agenda's. */
+  font-size: var(--todo-font-size, calc(22px * var(--text-scale)));
 }
 
 .todo-list__item {
@@ -944,7 +954,7 @@ body {
    headings and the items under them are both sized in em off it, so the
    whole menu reads at one scale. */
 .lunch {
-  --lunch-font-size: 22px;
+  --lunch-font-size: calc(22px * var(--text-scale));
 }
 
 /* The school lunch view's list, in place of .todo-list during its window (see
@@ -963,7 +973,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.6em;
-  font-size: var(--lunch-font-size, 22px);
+  font-size: var(--lunch-font-size, calc(22px * var(--text-scale)));
 }
 
 .lunch-list__section {
@@ -1041,16 +1051,18 @@ body {
    24px keeps every glyph this widget ever shows (weather icons, moon
    phases, the air-quality mask) at or under a 28px-tall drawn glyph,
    measured directly off their canvas ink bounds rather than guessed.
-   line-height 28px on both keeps the emoji and the temperature on the
-   same row height/baseline despite the differing font-size. */
+   line-height on both keeps the emoji and the temperature on the same row
+   height/baseline despite the differing font-size. Both sizes follow the
+   Text size setting, so the widget stays in proportion with the to-do list
+   text beside it. */
 .weather__emoji {
-  font-size: 24px;
-  line-height: 28px;
+  font-size: calc(24px * var(--text-scale));
+  line-height: calc(28px * var(--text-scale));
 }
 
 .weather__temp {
-  font-size: 28px;
-  line-height: 28px;
+  font-size: calc(28px * var(--text-scale));
+  line-height: calc(28px * var(--text-scale));
   font-weight: 600;
 }
 
@@ -1103,7 +1115,9 @@ body {
    text to the thing it has to fit inside — the strip — so the columns can't
    collide in the tighter orientation or look undersized in the roomier one.
    The clamps at each end stop that from becoming unreadably small on a phone
-   or absurdly large on a 4K panel. */
+   or absurdly large on a 4K panel, and the companion app's Text size setting
+   multiplies each clamp so the forecast still follows the wall's chosen size
+   rather than being the one part of the display that ignores it. */
 .weather-view {
   height: 100%;
   display: flex;
@@ -1164,12 +1178,12 @@ body {
 }
 
 .weather-view__now-emoji {
-  font-size: clamp(2rem, 5vw, 4.5rem);
+  font-size: calc(clamp(2rem, 5vw, 4.5rem) * var(--text-scale));
   line-height: 1;
 }
 
 .weather-view__now-temp {
-  font-size: clamp(3rem, 9vw, 8rem);
+  font-size: calc(clamp(3rem, 9vw, 8rem) * var(--text-scale));
   font-weight: 700;
   line-height: 1;
 }
@@ -1282,27 +1296,27 @@ body {
 
 .weather-view__hour-label,
 .weather-view__day-name {
-  font-size: clamp(0.8rem, 1.2vw, 1.4rem);
+  font-size: calc(clamp(0.8rem, 1.2vw, 1.4rem) * var(--text-scale));
   color: var(--color-text-muted);
 }
 
 .weather-view__hour-emoji {
-  font-size: clamp(1.2rem, 2.7vw, 2.9rem);
+  font-size: calc(clamp(1.2rem, 2.7vw, 2.9rem) * var(--text-scale));
   line-height: 1.1;
 }
 
 .weather-view__hour-temp {
-  font-size: clamp(1rem, 2vw, 2.2rem);
+  font-size: calc(clamp(1rem, 2vw, 2.2rem) * var(--text-scale));
   font-weight: 600;
 }
 
 .weather-view__day-date {
-  font-size: clamp(0.8rem, 1.2vw, 1.4rem);
+  font-size: calc(clamp(0.8rem, 1.2vw, 1.4rem) * var(--text-scale));
   color: var(--color-text-muted);
 }
 
 .weather-view__day-emoji {
-  font-size: clamp(1.6rem, 3.8vw, 4rem);
+  font-size: calc(clamp(1.6rem, 3.8vw, 4rem) * var(--text-scale));
   line-height: 1.1;
 }
 
@@ -1313,14 +1327,14 @@ body {
 }
 
 .weather-view__day-high {
-  font-size: clamp(1.25rem, 2.6vw, 2.8rem);
+  font-size: calc(clamp(1.25rem, 2.6vw, 2.8rem) * var(--text-scale));
   font-weight: 600;
 }
 
 /* Muted rather than dimmer: the low is the second half of a pair the eye
    reads left to right, so it stays legible and just recedes. */
 .weather-view__day-low {
-  font-size: clamp(1rem, 2vw, 2.1rem);
+  font-size: calc(clamp(1rem, 2vw, 2.1rem) * var(--text-scale));
   color: var(--color-text-muted);
 }
 
@@ -1331,7 +1345,7 @@ body {
   display: flex;
   align-items: baseline;
   gap: 1.2em;
-  font-size: clamp(0.9rem, 1.6vw, 1.7rem);
+  font-size: calc(clamp(0.9rem, 1.6vw, 1.7rem) * var(--text-scale));
   color: var(--color-text-muted);
   min-height: 1.4em;
 }
@@ -1363,7 +1377,7 @@ body {
    for the temperature above it, not the thing the eye should land on -- only
    the non-zero ones render at all (see WeatherView.jsx). */
 .weather-view__hour-precip {
-  font-size: clamp(0.65rem, 1vw, 1.1rem);
+  font-size: calc(clamp(0.65rem, 1vw, 1.1rem) * var(--text-scale));
   color: var(--color-text-muted);
   /* Reserves the line even when the span is empty, which is the point: the
      component always renders the element (see WeatherView.jsx) so that every
@@ -1375,7 +1389,7 @@ body {
 .weather-view__day-extras {
   display: flex;
   gap: 0.5em;
-  font-size: clamp(0.65rem, 1vw, 1.1rem);
+  font-size: calc(clamp(0.65rem, 1vw, 1.1rem) * var(--text-scale));
   color: var(--color-text-muted);
   /* Reserves the line even on a dry, still day, so the ten cells stay on a
      shared baseline instead of each one sitting wherever its content ends. */

@@ -136,9 +136,9 @@ Microsoft Graph To Do (1 account)  ─┘
   themselves.
 - **companion/** — React settings app for your phone: connect/disconnect
   Google and Microsoft accounts, toggle individual calendars/lists on or
-  off, customize calendar colors, and configure theme, location, time
-  format, units, privacy mode and the optional school lunch view. Reachable at
-  `http://<pi-hostname>:3000/companion` over your home Wi-Fi —
+  off, customize calendar colors, and configure theme, text size, location,
+  time format, units, privacy mode and the optional school lunch view.
+  Reachable at `http://<pi-hostname>:3000/companion` over your home Wi-Fi —
   see "Companion app" below.
 - **pi-setup/** — systemd unit for the backend + kiosk Chromium autostart,
   plus the OS-level display rotation needed for a portrait mount (see
@@ -789,6 +789,11 @@ all-day events Google really hands over, tagged the same way.)*
   theme it needs no location. Its two sub-toggles are scoped to the wall's
   own clock alone: **Show seconds** ("10:04:37 am" vs "10:04 am") and
   **Blink the colons** (see [The clock](#the-clock)).
+- **Text size** — Small/Default/Large/Extra large, scaling the wall
+  display's type without changing the layout's own spacing. The companion
+  app shows a live miniature of the wall's header, agenda and to-do text
+  underneath, so the change is visible before you save it. A packed agenda
+  or to-do list still shrinks to fit, starting from the size you chose.
 - **Units** — one section for the three things the wall measures:
   **temperature** (°F/°C), **wind speed** (mph/km/h/m/s/knots) and
   **precipitation** (inches/millimetres), the latter two feeding the [weather

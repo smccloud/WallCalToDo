@@ -1,23 +1,24 @@
 import LocationSettings from './LocationSettings.jsx';
 import ThemeSettings from './ThemeSettings.jsx';
 import TimeFormatSettings from './TimeFormatSettings.jsx';
+import TextSizeSettings from './TextSizeSettings.jsx';
 import UnitsSettings from './UnitsSettings.jsx';
 import SchoolLunchSettings from './SchoolLunchSettings.jsx';
 import WeatherViewSettings from './WeatherViewSettings.jsx';
 
 // Privacy, then location (shared by theme and the units below, so it comes
 // before both), then theme, then time format (also location-free, and part
-// of how the display looks like the theme above it), then units, then the
-// display-content settings — the per-provider section on/offs (Microsoft's
-// and Google's, each deciding whether that provider's content shows on the
-// wall) plus the similar-event merge right beneath them, all sitting with
-// the display-content settings rather than the account sections further
-// down the page — then the school lunch view, which is also display content
-// (it swaps the to-do list for a menu) and can use the location above to look
-// a district up but doesn't need one — then the full-screen weather view,
-// last, because it's the one setting here that depends on everything above
-// it: it needs a location, and it's about what the display does with one
-// rather than how it looks.
+// of how the display looks like the theme above it), then text size (how
+// large that type reads), then units, then the display-content settings — the
+// per-provider section on/offs (Microsoft's and Google's, each deciding
+// whether that provider's content shows on the wall) plus the similar-event
+// merge right beneath them, all sitting with the display-content settings
+// rather than the account sections further down the page — then the school
+// lunch view, which is also display content (it swaps the to-do list for a
+// menu) and can use the location above to look a district up but doesn't need
+// one — then the full-screen weather view, last, because it's the one setting
+// here that depends on everything above it: it needs a location, and it's
+// about what the display does with one rather than how it looks.
 export default function GeneralSettings({
   settings,
   settingsLoading,
@@ -28,6 +29,7 @@ export default function GeneralSettings({
   onSetGoogleEnabled,
   onSetMergeSimilarEvents,
   onSetOffset,
+  onSetTextScale,
   onSetTempUnit,
   onSetWindUnit,
   onSetPrecipUnit,
@@ -81,6 +83,12 @@ export default function GeneralSettings({
         onSetTimeFormat={onSetTimeFormat}
         onSetClockShowSeconds={onSetClockShowSeconds}
         onSetClockFlashDivider={onSetClockFlashDivider}
+      />
+
+      <TextSizeSettings
+        settings={settings}
+        settingsLoading={settingsLoading}
+        onSetTextScale={onSetTextScale}
       />
 
       <UnitsSettings

@@ -79,6 +79,11 @@ const DEFAULT_SETTINGS = {
   // turning the view on can't leave it enabled with nothing to repeat on.
   weatherIntervalMinutes: 15,
   weatherDurationSeconds: 60,
+  // Multiplier for the wall display's type. 1 is the design's original size;
+  // the companion app offers a few steps either side of it (see
+  // TEXT_SCALES in routes/settings.js). Kept as a number rather than a named
+  // size so the display can use the value directly as a CSS custom property.
+  textScale: 1,
   // How many hours of hourly forecast the weather view draws across the top
   // of the wall, 1-24. Its own setting rather than a consequence of the
   // interval/duration above because it answers a different question: those

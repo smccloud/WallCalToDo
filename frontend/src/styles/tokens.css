@@ -21,10 +21,20 @@
      present here, Chromium has no color-emoji font to fall back to and
      renders the character as a blank/box glyph ("tofu") instead. */
   --font-family: system-ui, -apple-system, 'Segoe UI', 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
-  --font-size-title: 3rem;
-  --font-size-body: 1.5rem;
-  --font-size-small: 1rem;
-  --font-size-tiny: 0.8rem;
+  /* Multiplier for every font-size token below. App.jsx keeps this in sync
+     with the companion app's Text size setting (see settingsService.js's
+     textScale), so changing the wall's type is one custom property rather
+     than a second set of sizes. Spacing tokens deliberately stay fixed --
+     this is a type-size control, not a zoom. */
+  --text-scale: 1;
+  --font-size-title: calc(3rem * var(--text-scale));
+  --font-size-body: calc(1.5rem * var(--text-scale));
+  --font-size-small: calc(1rem * var(--text-scale));
+  --font-size-tiny: calc(0.8rem * var(--text-scale));
+  /* The day-number row's height (1.6em of --font-size-small). Named because
+     CalendarView positions multi-day bars right below it with an inline
+     margin, and that has to track the Text size setting too. */
+  --calendar-day-height: calc(1.6rem * var(--text-scale));
 
   --space-xs: 0.5rem;
   --space-sm: 1rem;

@@ -51,6 +51,13 @@ const WEATHER_DAILY_DAYS_MAX = 10;
 const WIND_UNITS = ['mph', 'kmh', 'ms', 'kn'];
 const PRECIP_UNITS = ['inch', 'mm'];
 
+// Wall display text-size multipliers. The companion app's Text size control
+// offers the same values with friendlier labels ("Default", "Large", ...), so
+// adding an option means adding it in both places -- a value the server
+// doesn't know is a 400, not a quietly-ignored control. Kept in sync with
+// frontend/src/styles/tokens.css, where this multiplies every font token.
+const TEXT_SCALES = [0.85, 1, 1.15, 1.3];
+
 // School lunch's provider, ids and clock times. The ids are opaque and
 // provider-specific (a Nutrislice slug, a numeric site id, a SchoolCafe GUID),
 // so this route only bounds their length and type; the active provider checks
@@ -224,6 +231,7 @@ settingsRouter.patch('/settings', (req, res) => {
     weatherDailyDays,
     windUnit,
     precipUnit,
+    textScale,
     timeFormat,
     clockShowSeconds,
     clockFlashDivider,
@@ -338,6 +346,10 @@ settingsRouter.patch('/settings', (req, res) => {
   if (precipUnit !== undefined) {
     if (!PRECIP_UNITS.includes(precipUnit)) return res.status(400).json({ error: 'Invalid precipUnit' });
     patch.precipUnit = precipUnit;
+  }
+  if (textScale !== undefined) {
+    if (!TEXT_SCALES.includes(textScale)) return res.status(400).json({ error: 'Invalid textScale' });
+    patch.textScale = textScale;
   }
   if (timeFormat !== undefined) {
     if (!['12', '24'].includes(timeFormat)) return res.status(400).json({ error: 'Invalid timeFormat' });

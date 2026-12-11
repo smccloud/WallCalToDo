@@ -7,13 +7,15 @@ import BirthdayMark from './BirthdayMark.jsx';
 // smallest it's ever allowed to shrink to on a day packed with events —
 // deliberately the same font-size the calendar's own per-day event pills
 // use (.calendar-cell__event in base.css), so a busy agenda never reads
-// smaller than a calendar pill already does.
+// smaller than a calendar pill already does. Both are base sizes: the
+// companion app's Text size setting scales them through textScale (see
+// App.jsx) rather than replacing this shrink-to-fit range.
 const AGENDA_FONT_MAX = 22;
 const AGENDA_FONT_MIN = 14;
 
 // Always shows *today* — this display has no touch input, so there's no
 // way to select a different day, and none is needed.
-export default function DayAgenda({ events, privacyMode, settings }) {
+export default function DayAgenda({ events, privacyMode, settings, textScale = 1 }) {
   // `now` needs its own clock, not just a value computed at render time:
   // this component only re-renders when `events` changes, which can be
   // hours between calendar updates. Without a timer, "today" would stay
@@ -43,9 +45,14 @@ export default function DayAgenda({ events, privacyMode, settings }) {
     // it (see .agenda__list/.agenda__pill/.agenda__time in base.css) —
     // so the whole row scales together instead of the pill text and
     // its time column drifting out of proportion with each other.
-    let lo = AGENDA_FONT_MIN;
-    let hi = AGENDA_FONT_MAX;
-    let best = AGENDA_FONT_MIN;
+    // textScale moves the whole range with the companion app's Text size
+    // setting, while the search still gives a packed day all the room the
+    // panel actually has.
+    const min = Math.round(AGENDA_FONT_MIN * textScale);
+    const max = Math.round(AGENDA_FONT_MAX * textScale);
+    let lo = min;
+    let hi = max;
+    let best = min;
     while (lo <= hi) {
       const mid = Math.floor((lo + hi) / 2);
       list.style.setProperty('--agenda-font-size', `${mid}px`);
@@ -60,9 +67,10 @@ export default function DayAgenda({ events, privacyMode, settings }) {
     // Re-runs whenever today's actual event set changes — a plain
     // `[todayEvents]` dependency would also re-run on every 30s clock
     // tick (new array reference each render even with the same
-    // content), so keyed off a stable id-list string instead.
+    // content), so keyed off a stable id-list string instead. textScale
+    // is included because moving the size range changes which size fits.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [eventsSignature]);
+  }, [eventsSignature, textScale]);
 
   const weekday = now.toLocaleDateString(undefined, { weekday: 'long' });
   const monthDay = `${now.toLocaleDateString(undefined, { month: 'long' })} ${now.getDate()}${ordinalSuffix(now.getDate())}`;

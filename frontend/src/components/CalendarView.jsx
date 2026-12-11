@@ -11,7 +11,9 @@ import BirthdayMark from './BirthdayMark.jsx';
 
 // Must match .calendar-bar's height in base.css — this number is what lays
 // out the bar lanes, and the stylesheet is what draws them, so if they drift
-// the lanes overlap.
+// the lanes overlap. The height is scaled by the companion app's Text size
+// setting (see textScale below) to match .calendar-bar's scaled CSS height;
+// the gap stays fixed, like the event list's own 4px gap.
 const BAR_HEIGHT = 30;
 const BAR_GAP = 4;
 // Matches .calendar-cell__events' own `gap` in base.css — DayCell's fit
@@ -196,10 +198,14 @@ function eventDateRange(event) {
   return { start, end };
 }
 
-export default function CalendarView({ events, privacyMode, onMeasureSplit }) {
+export default function CalendarView({ events, privacyMode, onMeasureSplit, textScale = 1 }) {
   const [now, setNow] = useState(() => new Date());
   const sectionRef = useRef(null);
   const weekRowRefs = useRef({});
+  // The rendered height of a multi-day bar at the current Text size setting.
+  // Everything that lays bars out (the cells' reserved space and the bar's
+  // own inline offset) uses this, so the two never disagree.
+  const barHeight = BAR_HEIGHT * textScale;
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30_000);
@@ -220,11 +226,12 @@ export default function CalendarView({ events, privacyMode, onMeasureSplit }) {
   // below), so this measures the real rendered rows via a ref per week
   // (weekRowRefs) instead of computing it by hand. Only the boundary
   // *positions* matter here, not their content, so this re-measures on
-  // weekCount changing (a new month) and on window resize (this display
-  // doesn't need to handle being rotated live, but the layout does need
-  // to stay correct if the browser window itself is resized) — not on
-  // `events` changing, since every week row is the same height (`1fr`)
-  // regardless of what's in it.
+  // weekCount changing (a new month), on the Text size setting changing
+  // (which can change the header's height and so this section's own), and
+  // on window resize (this display doesn't need to handle being rotated
+  // live, but the layout does need to stay correct if the browser window
+  // itself is resized) — not on `events` changing, since every week row is
+  // the same height (`1fr`) regardless of what's in it.
   useLayoutEffect(() => {
     if (!onMeasureSplit) return;
     function measure() {
@@ -247,7 +254,7 @@ export default function CalendarView({ events, privacyMode, onMeasureSplit }) {
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, [weekCount, onMeasureSplit]);
+  }, [weekCount, onMeasureSplit, textScale]);
 
   const gridStart = cells[0].date;
   const gridEnd = cells[cells.length - 1].date;
@@ -349,7 +356,7 @@ export default function CalendarView({ events, privacyMode, onMeasureSplit }) {
           const key = dateKey(date);
           const week = Math.floor(i / 7);
           const dayEvents = sortDayEvents(singleDayEventsByKey[key] || []);
-          const barsSpace = laneCountByCell[week][i % 7] * (BAR_HEIGHT + BAR_GAP);
+          const barsSpace = laneCountByCell[week][i % 7] * (barHeight + BAR_GAP);
           // The matched holiday rather than just a yes/no: off the one
           // match come the day's ring color (the event's own calendar color)
           // and the icon beside the number. Searched over the full
@@ -369,9 +376,12 @@ export default function CalendarView({ events, privacyMode, onMeasureSplit }) {
               // onto an extra line and make that pill taller. The bars above
               // need no equivalent — .calendar-bar is a fixed height with
               // nowrap text, so nothing inside it can change how tall it is.
+              // textScale is part of the key too: when the Text size setting
+              // changes, the header/pill heights change even on a day with no
+              // bars, so every cell needs a fresh mount to re-measure.
               key={`${key}:${dayEvents
                 .map((event) => `${event.id}${event.msOverflowCount || ''}`)
-                .join(',')}:${barsSpace}`}
+                .join(',')}:${barsSpace}:${textScale}`}
               date={date}
               inMonth={inMonth}
               isToday={key === todayKey}
@@ -391,13 +401,13 @@ export default function CalendarView({ events, privacyMode, onMeasureSplit }) {
             style={{
               gridRow: week + 2,
               gridColumn: `${colStart + 1} / ${colEnd + 2}`,
-              marginTop: `calc(var(--space-xs) + 1.6rem + 2px + ${lane * (BAR_HEIGHT + BAR_GAP)}px)`,
+              marginTop: `calc(var(--space-xs) + var(--calendar-day-height) + 2px + ${lane * (barHeight + BAR_GAP)}px)`,
               marginLeft: isStart ? 'var(--space-xs)' : 0,
               marginRight: isEnd ? 'var(--space-xs)' : 0,
-              borderTopLeftRadius: isStart ? 15 : 0,
-              borderBottomLeftRadius: isStart ? 15 : 0,
-              borderTopRightRadius: isEnd ? 15 : 0,
-              borderBottomRightRadius: isEnd ? 15 : 0,
+              borderTopLeftRadius: isStart ? 15 * textScale : 0,
+              borderBottomLeftRadius: isStart ? 15 * textScale : 0,
+              borderTopRightRadius: isEnd ? 15 * textScale : 0,
+              borderBottomRightRadius: isEnd ? 15 * textScale : 0,
               // A cut-off edge (the event continues onto the next/previous
               // week row, not its real start/end) drops its stroke entirely
               // instead of drawing a line at the screen edge — reads as

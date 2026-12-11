@@ -199,6 +199,9 @@ export default function App() {
   }
 
   const setTheme = (theme) => patchSetting({ theme });
+  // Multiplier for the wall display's font tokens (see TextSizeSettings.jsx
+  // for the offered values and server/src/routes/settings.js for validation).
+  const setTextScale = (textScale) => patchSetting({ textScale });
   // key is 'sunriseOffset' or 'sunsetOffset'.
   const setOffset = (key, offset) => patchSetting({ [key]: offset });
   // A real on/off for whether sunriseOffset/sunsetOffset apply at all, not
@@ -585,6 +588,7 @@ export default function App() {
         onSetGoogleEnabled={setGoogleEnabled}
         onSetMergeSimilarEvents={setMergeSimilarEvents}
         onSetOffset={setOffset}
+        onSetTextScale={setTextScale}
         onSetTempUnit={setTempUnit}
         onSetWindUnit={setWindUnit}
         onSetPrecipUnit={setPrecipUnit}
