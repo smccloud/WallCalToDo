@@ -229,6 +229,26 @@ describe('mergeSimilarEvents', () => {
     expect(mergeSimilarEvents(events).map((event) => event.id)).toEqual(['a']);
   });
 
+  it('ignores a leading grade range when comparing titles', () => {
+    writeJson('settings.json', { mergeSimilarEvents: true });
+    const events = [
+      SLOT_EVENT('a', 'NO SCHOOL - Winter Break', 'k1', {
+        allDay: true,
+        start: '2026-12-24',
+        end: '2026-12-25',
+      }),
+      SLOT_EVENT('b', 'K-12 No School', 'k2', {
+        allDay: true,
+        start: '2026-12-24',
+        end: '2026-12-25',
+      }),
+    ];
+    // "K-12 No School" normalizes to "no school", which is a span of
+    // "no school winter break" -- so the district event and the school's
+    // copy collapse into one.
+    expect(mergeSimilarEvents(events).map((event) => event.id)).toEqual(['a']);
+  });
+
   it('does not merge a timed event with an all-day one at the same instant', () => {
     writeJson('settings.json', { mergeSimilarEvents: true });
     const events = [

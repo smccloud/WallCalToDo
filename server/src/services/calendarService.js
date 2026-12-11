@@ -416,7 +416,23 @@ function slotKey(event) {
 
 // Titles, stripped to their words: lowercase, punctuation collapsed to a
 // space. "NO SCHOOL" and "K-12 No School" both become comparable this way.
-const normalizeTitle = (title) => (title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+//
+// A leading grade range is dropped as noise too. School calendars commonly
+// put it on one copy of an event and not the other -- "NO SCHOOL - Winter
+// Break" on the district calendar, "K-12 No School" on a school's -- and
+// leaving it in means the shorter title is no longer a span of the longer
+// one, so the two never merge. Only a *leading* range is removed: a number
+// elsewhere in a title ("Room 12") can be meaningful.
+const TITLE_GRADE_PREFIX =
+  /^(?:(?:pre\s*|p)?k(?:\s*12)?|kindergarten|grades?\s+\d+(?:\s*(?:-|to)\s*\d+)?|\d+(?:st|nd|rd|th)?\s+grades?)\s+/;
+
+const normalizeTitle = (title) =>
+  (title || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .replace(TITLE_GRADE_PREFIX, '')
+    .trim();
 
 // "Similar" enough to treat as the same event: identical after stripping;
 // one name is a whole span of the other ("NO SCHOOL" inside
