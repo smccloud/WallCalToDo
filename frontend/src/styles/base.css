@@ -430,14 +430,20 @@ body {
   line-height: 1;
 }
 
+/* The day number's marker box. An exact square with the number centered by
+   the grid itself: the earlier min-width + horizontal padding version left
+   the circle's diameter and its content box with different centres on some
+   Chromium versions, which showed up as the today/holiday marker sitting off
+   its date on single-digit days. A fixed 1.6em square is still wide enough
+   for the widest date (two digits) at every Text size setting, and flex:none
+   keeps a narrow cell from shrinking it into an oval. */
 .calendar-cell__day {
   font-size: var(--font-size-small);
-  min-width: 1.6em;
+  width: 1.6em;
   height: 1.6em;
-  padding: 0 0.15em;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  flex: none;
+  display: grid;
+  place-items: center;
   box-sizing: border-box;
   line-height: 1;
   font-variant-numeric: tabular-nums;
